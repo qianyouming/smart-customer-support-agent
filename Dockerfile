@@ -5,10 +5,14 @@ WORKDIR /app
 
 ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 ARG PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 
 # Install Python dependencies before copying the full source for better layer caching.
 COPY requirements.txt requirements-semantic.txt ./
 RUN pip install --upgrade pip \
+    && pip install --no-cache-dir --retries 5 --timeout 120 \
+        --index-url ${TORCH_INDEX_URL} \
+        torch \
     && pip install --no-cache-dir --retries 5 --timeout 120 \
         -i ${PIP_INDEX_URL} \
         --trusted-host ${PIP_TRUSTED_HOST} \
