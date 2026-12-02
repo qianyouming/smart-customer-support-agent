@@ -11,8 +11,10 @@ ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
 COPY requirements.txt requirements-semantic.txt ./
 RUN pip install --upgrade pip \
     && pip install --no-cache-dir --retries 5 --timeout 120 \
-        --index-url ${TORCH_INDEX_URL} \
-        torch \
+        -i ${PIP_INDEX_URL} \
+        --trusted-host ${PIP_TRUSTED_HOST} \
+        --extra-index-url ${TORCH_INDEX_URL} \
+        "torch==2.15.0+cpu" \
     && pip install --no-cache-dir --retries 5 --timeout 120 \
         -i ${PIP_INDEX_URL} \
         --trusted-host ${PIP_TRUSTED_HOST} \
