@@ -27,10 +27,21 @@ function appendMessage(role, content, options = {}) {
   const messages = $("#messages");
   const el = document.createElement("div");
   el.className = `message ${role}`;
+
+  const meta = document.createElement("div");
+  meta.className = "message-meta";
+  const author = document.createElement("span");
+  author.className = "message-author";
+  author.textContent = role === "assistant" ? "知识助手" : "你";
+  const kind = document.createElement("span");
+  kind.className = "message-kind";
+  kind.textContent = role === "assistant" ? "ANSWER" : "QUESTION";
+  meta.append(author, kind);
+
   const body = document.createElement("div");
   body.className = "message-body";
   body.textContent = content;
-  el.appendChild(body);
+  el.append(meta, body);
 
   if (role === "assistant" && options.messageId) {
     const feedback = document.createElement("div");
@@ -554,6 +565,13 @@ $("#chatForm").addEventListener("submit", async (event) => {
   if (!message) return;
   input.value = "";
   await sendMessage(message);
+});
+
+$("#messageInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("#chatForm").requestSubmit();
+  }
 });
 
 $("#fileInput").addEventListener("change", async (event) => {
