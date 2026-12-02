@@ -1,0 +1,622 @@
+{
+  "embedding_backend": "sentence-transformers",
+  "corpus_chunks": 13,
+  "questions": 18,
+  "summary": {
+    "bm25": {
+      "strategy": "bm25",
+      "questions": 18,
+      "hit_at_1": 0.8889,
+      "hit_at_3": 0.9444,
+      "mrr_at_5": 0.9167
+    },
+    "vector": {
+      "strategy": "vector",
+      "questions": 18,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "mrr_at_5": 1.0
+    },
+    "hybrid": {
+      "strategy": "hybrid",
+      "questions": 18,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "mrr_at_5": 1.0
+    }
+  },
+  "details": {
+    "bm25": [
+      {
+        "question": "退款几天到账？",
+        "type": "exact",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "钱什么时候原路返回？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": null,
+        "ranked_sources": []
+      },
+      {
+        "question": "银行卡退款多久能收到？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "收到商品多久可以退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "shipping_fee.txt",
+          "account_security.txt"
+        ]
+      },
+      {
+        "question": "已经下单了还能取消吗？",
+        "type": "synonym",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "怎么申请电子发票？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "开票以后发到哪里？",
+        "type": "synonym",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "付款后多久发货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt",
+          "account_security.txt",
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "偏远地区送不送货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "shipping_fee.txt",
+          "order_policy.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "邮费满多少免运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "shipping_fee.txt"
+        ]
+      },
+      {
+        "question": "忘记密码怎么办？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt"
+        ]
+      },
+      {
+        "question": "账号登不进去怎么处理？",
+        "type": "synonym",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 2,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "account_security.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "会员积分什么时候清零？",
+        "type": "exact",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ]
+      },
+      {
+        "question": "会员等级会掉下来吗？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ]
+      },
+      {
+        "question": "客服几点上班？",
+        "type": "exact",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt"
+        ]
+      },
+      {
+        "question": "晚上十点还能找真人客服吗？",
+        "type": "synonym",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt"
+        ]
+      },
+      {
+        "question": "我的个人信息会被卖给其他公司吗？",
+        "type": "exact",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt",
+          "order_policy.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "注销账号后数据怎么处理？",
+        "type": "synonym",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "account_security.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "invoice_guide.txt"
+        ]
+      }
+    ],
+    "vector": [
+      {
+        "question": "退款几天到账？",
+        "type": "exact",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "钱什么时候原路返回？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "银行卡退款多久能收到？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "收到商品多久可以退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "已经下单了还能取消吗？",
+        "type": "synonym",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "order_policy.txt",
+          "privacy_policy.txt"
+        ]
+      },
+      {
+        "question": "怎么申请电子发票？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "开票以后发到哪里？",
+        "type": "synonym",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "付款后多久发货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "refund_policy.txt",
+          "invoice_guide.txt",
+          "order_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "偏远地区送不送货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "delivery_policy.txt",
+          "shipping_fee.txt"
+        ]
+      },
+      {
+        "question": "邮费满多少免运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "shipping_fee.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "忘记密码怎么办？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt"
+        ]
+      },
+      {
+        "question": "账号登不进去怎么处理？",
+        "type": "synonym",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "account_security.txt",
+          "privacy_policy.txt",
+          "account_security.txt"
+        ]
+      },
+      {
+        "question": "会员积分什么时候清零？",
+        "type": "exact",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ]
+      },
+      {
+        "question": "会员等级会掉下来吗？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ]
+      },
+      {
+        "question": "客服几点上班？",
+        "type": "exact",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "晚上十点还能找真人客服吗？",
+        "type": "synonym",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "我的个人信息会被卖给其他公司吗？",
+        "type": "exact",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt"
+        ]
+      },
+      {
+        "question": "注销账号后数据怎么处理？",
+        "type": "synonym",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "account_security.txt"
+        ]
+      }
+    ],
+    "hybrid": [
+      {
+        "question": "退款几天到账？",
+        "type": "exact",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "钱什么时候原路返回？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "银行卡退款多久能收到？",
+        "type": "synonym",
+        "expected_source": "refund_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "refund_policy.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "收到商品多久可以退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "shipping_fee.txt"
+        ]
+      },
+      {
+        "question": "已经下单了还能取消吗？",
+        "type": "synonym",
+        "expected_source": "order_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "privacy_policy.txt"
+        ]
+      },
+      {
+        "question": "怎么申请电子发票？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "开票以后发到哪里？",
+        "type": "synonym",
+        "expected_source": "invoice_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ]
+      },
+      {
+        "question": "付款后多久发货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "invoice_guide.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "偏远地区送不送货？",
+        "type": "exact",
+        "expected_source": "delivery_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "shipping_fee.txt",
+          "delivery_policy.txt",
+          "order_policy.txt"
+        ]
+      },
+      {
+        "question": "邮费满多少免运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "shipping_fee.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "忘记密码怎么办？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt"
+        ]
+      },
+      {
+        "question": "账号登不进去怎么处理？",
+        "type": "synonym",
+        "expected_source": "account_security.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "account_security.txt",
+          "privacy_policy.txt",
+          "account_security.txt",
+          "order_policy.txt",
+          "refund_policy.txt"
+        ]
+      },
+      {
+        "question": "会员积分什么时候清零？",
+        "type": "exact",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ]
+      },
+      {
+        "question": "会员等级会掉下来吗？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ]
+      },
+      {
+        "question": "客服几点上班？",
+        "type": "exact",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "晚上十点还能找真人客服吗？",
+        "type": "synonym",
+        "expected_source": "support_hours.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "support_hours.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "我的个人信息会被卖给其他公司吗？",
+        "type": "exact",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt",
+          "order_policy.txt",
+          "delivery_policy.txt"
+        ]
+      },
+      {
+        "question": "注销账号后数据怎么处理？",
+        "type": "synonym",
+        "expected_source": "privacy_policy.txt",
+        "first_relevant_rank": 1,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "account_security.txt",
+          "order_policy.txt",
+          "refund_policy.txt",
+          "invoice_guide.txt"
+        ]
+      }
+    ]
+  }
+}

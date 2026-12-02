@@ -8,3 +8,7 @@ httpx
 python-multipart
 pypdf
 sqlalchemy
+chromadb
+rank-bm25
+jieba
+numpy

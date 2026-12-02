@@ -5,8 +5,11 @@
 Chat Completions 接口（支持各种国产模型代理）。
 """
 
+import re
+
 from app.core.config import settings
 from app.llm.prompts import SYSTEM_PROMPT
+from app.rag.tokenization import tokenize
 
 
 def has_real_llm() -> bool:
@@ -19,6 +22,28 @@ def _mock_answer(message: str, context: str | None = None) -> str:
 
     根据关键词匹配返回预设回复，确保测试结果可预测。
     """
+    if context:
+        # 有知识库证据时，Mock 模式直接返回证据摘要，确保演示回答来自
+        # 实际上传的内容，而不是与文档无关的固定话术。
+        evidence = re.findall(r"^\[[^\]]+\]\s+(.+)$", context, flags=re.MULTILINE)
+        if evidence:
+            sentences = [
+                sentence.strip()
+                for item in evidence
+                for sentence in re.split(r"(?<=[。！？!?])\s*", item)
+                if sentence.strip()
+            ]
+            if sentences:
+                query_terms = set(tokenize(message))
+                ranked = sorted(
+                    sentences,
+                    key=lambda sentence: (
+                        -len(query_terms & set(tokenize(sentence))),
+                        len(sentence),
+                    ),
+                )
+                return f"根据知识库：{ranked[0][:220]}"
+
     lowered = message.lower()
     if "退款" in message:
         return "标准退款周期为 3-5 个工作日，通常会原路退回。"

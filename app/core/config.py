@@ -30,6 +30,18 @@ class Settings(BaseSettings):
     max_history_messages: int = 8               # 传递给 LLM 的最大历史消息数
     top_k_chunks: int = 3                       # RAG 检索时返回的最相关片段数
 
+    # 混合检索配置
+    hybrid_candidate_k: int = 12                 # 每种检索器进入 RRF 融合的候选数
+    hybrid_rrf_k: int = 60                       # RRF 平滑常数，常用默认值为 60
+    hybrid_bm25_weight: float = 1.0              # BM25 排名在融合中的权重
+    hybrid_vector_weight: float = 1.0            # 向量排名在融合中的权重
+    hybrid_min_vector_similarity: float = 0.2    # 哈希向量最低余弦相似度
+    hybrid_min_semantic_similarity: float = 0.52 # 语义模型最低余弦相似度
+    chroma_path: str = "data/chroma"             # Chroma 持久化目录
+    embedding_backend: str = "hashing"           # hashing 或 sentence-transformers
+    embedding_model: str = "BAAI/bge-small-zh-v1.5"
+    embedding_dimensions: int = 512
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

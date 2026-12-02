@@ -75,8 +75,9 @@
 
 - 文档解析
 - chunk 切分
-- 文档入库
-- 相关内容检索
+- SQLite 原始片段入库与 Chroma 向量索引同步
+- BM25 和 Chroma 向量检索分别排名
+- 使用 RRF 融合两路排名
 - 引用来源组织
 
 ### 5. Persistence Layer
@@ -163,7 +164,14 @@ User question
 -> answer with citations
 ```
 
-当前项目使用轻量关键词检索，适合 MVP 和教学理解。
+当前项目使用 `BM25 + Chroma + RRF` 混合检索。BM25 负责订单号、制度名称等
+精确词项，Chroma 负责语义相近的表达；两路结果通过名次融合，不要求把不同
+量纲的分值硬性归一化。
+
+默认嵌入后端是离线特征哈希，适合提交演示和自动化测试。配置
+`EMBEDDING_BACKEND=sentence-transformers` 并执行
+`pip install -r requirements-semantic.txt` 后，可以切换到
+`BAAI/bge-small-zh-v1.5` 等中文语义模型。
 
 ### 4. 工具调用链路
 
@@ -310,13 +318,18 @@ python -m pytest
 
 ```powershell
 python -m evals.run_eval
+python -m evals.run_retrieval_eval
 ```
 
 评测输出位置：
 
 ```text
 evals/eval_report.json
+evals/retrieval_report.json
 ```
+
+检索评测在固定语料上分别运行 BM25、向量检索和混合检索，输出 `Hit@1`、
+`Hit@3` 与 `MRR@5`，可直接用于论文实验章节。
 
 测试主要覆盖：
 

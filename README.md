@@ -6,7 +6,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
-![RAG](https://img.shields.io/badge/RAG-Keyword%20Retrieval-F59E0B)
+![RAG](https://img.shields.io/badge/RAG-Hybrid%20Retrieval-F59E0B)
 ![Frontend](https://img.shields.io/badge/Frontend-Vanilla%20JS-F7DF1E?logo=javascript&logoColor=black)
 ![Status](https://img.shields.io/badge/Status-MVP-22C55E)
 ![Deployment](https://img.shields.io/badge/Deployment-Docker%20%2B%20Nginx-2496ED?logo=docker&logoColor=white)
@@ -44,10 +44,11 @@ It is not just a chat demo. It is a small but complete Agent MVP that shows how 
 - **多会话管理**：支持创建、重命名、删除会话，并持久化保存历史消息
 - **知识库上传与解析**：支持 `.txt`、`.md`、`.csv`、`.json`、`.pdf`
 - **RAG 问答链路**：支持 `upload -> chunk -> retrieve -> answer -> citations`
+- **混合检索**：使用 `BM25 + Chroma + RRF` 兼顾精确词项和语义召回
 - **工具路由**：内置 `calculator`、`search`、`retrieval`
 - **双模式模型调用**：默认 `mock` 模式，也支持切换到真实 LLM 接口
 - **前端可演示闭环**：支持聊天、知识库查看、文档详情查看
-- **测试与评测**：支持 `pytest` 和 `evals.run_eval`
+- **测试与评测**：支持 `pytest`、Agent 链路评测和检索策略对比
 - **容器化部署**：支持 `Docker Compose`，并可接 `Nginx` 做公网访问
 
 ---
@@ -131,10 +132,15 @@ flowchart LR
         EXTRACT["Extractors<br/>txt / md / csv / json / pdf"]
         CHUNK["Chunking<br/>文本切分"]
         STORE["Chunk Store"]
-        QUERY["Retriever<br/>关键词召回 / top-k"]
+        BM25["BM25<br/>精确词项排名"]
+        VECTOR["Chroma<br/>向量检索排名"]
+        RRF["RRF<br/>排名融合"]
         INGEST --> EXTRACT --> CHUNK --> STORE
-        STORE --> QUERY
-        QUERY --> RAG["Retrieved Context + Citations"]
+        STORE --> BM25
+        CHUNK --> VECTOR
+        BM25 --> RRF
+        VECTOR --> RRF
+        RRF --> RAG["Retrieved Context + Citations"]
     end
 
     SESSION --> DB
@@ -202,8 +208,9 @@ flowchart LR
 
 - 文档解析
 - chunk 切分
-- 数据入库
-- 检索与引用输出
+- SQLite 原始片段入库与 Chroma 向量索引同步
+- BM25 与向量检索分别排名，再由 RRF 融合
+- 检索上下文与引用输出
 
 ### 5. Persistence Layer
 
@@ -325,7 +332,10 @@ sample_docs/agent_intro.txt
 
 - pypdf
 - text chunking
-- keyword retrieval
+- BM25 (`rank-bm25`)
+- Chroma vector store
+- Reciprocal Rank Fusion
+- sentence-transformers (可选中文语义模型)
 
 ### Engineering
 
@@ -500,7 +510,7 @@ MODEL=your_model_name
 
 ## 路线图
 
-- 从关键词检索升级到 embedding 检索
+- 将离线哈希向量升级为中文语义嵌入模型并完成对比实验
 - 将 SQLite 升级到 PostgreSQL + pgvector
 - 增加登录鉴权和多用户隔离
 - 增加更完整的管理后台

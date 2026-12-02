@@ -1,5 +1,7 @@
 """Tests for health and core chat behavior."""
 
+from uuid import uuid4
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -32,3 +34,64 @@ def test_chat_handoff_when_evidence_missing() -> None:
     body = response.json()
     assert body["need_human"] is True
     assert body["handoff_reason"]
+
+
+def test_chat_uses_uploaded_evidence_in_mock_answer() -> None:
+    filename = f"answer-evidence-{uuid4().hex}.txt"
+    upload = client.post(
+        "/api/files",
+        files={
+            "file": (
+                filename,
+                (
+                    "退款申请审核通过后，款项将在3至5个工作日内原路退回。"
+                    "会员积分每年12月31日到期，次年1月1日清零。"
+                ).encode("utf-8"),
+                "text/plain",
+            )
+        },
+    )
+    document_id = upload.json()["document_id"]
+    try:
+        response = client.post(
+            "/api/chat",
+            json={
+                "message": "根据上传文档回答：退款多久到账？",
+                "session_id": f"answer-evidence-{uuid4().hex}",
+            },
+        )
+        body = response.json()
+        assert "根据知识库" in body["answer"]
+        assert "3至5个工作日" in body["answer"]
+        assert "会员积分" not in body["answer"]
+        assert any(item["source"] == filename for item in body["citations"])
+    finally:
+        client.delete(f"/api/files/{document_id}")
+
+
+def test_support_hours_question_is_not_treated_as_handoff_request() -> None:
+    filename = f"support-hours-{uuid4().hex}.txt"
+    upload = client.post(
+        "/api/files",
+        files={
+            "file": (
+                filename,
+                "在线人工客服服务时间为每天09:00至21:00。".encode("utf-8"),
+                "text/plain",
+            )
+        },
+    )
+    document_id = upload.json()["document_id"]
+    try:
+        response = client.post(
+            "/api/chat",
+            json={
+                "message": "根据上传文档回答：晚上九点还能联系真人客服吗？",
+                "session_id": f"support-hours-{uuid4().hex}",
+            },
+        )
+        body = response.json()
+        assert body["need_human"] is False
+        assert "09:00至21:00" in body["answer"]
+    finally:
+        client.delete(f"/api/files/{document_id}")

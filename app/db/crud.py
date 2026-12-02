@@ -211,7 +211,11 @@ def add_tool_call(session_id: str, tool_name: str, tool_input: str, tool_output:
 # ============================================================
 
 
-def create_document(filename: str, chunks: Iterable[str], content_type: str = "text/plain") -> dict[str, str | int]:
+def create_document(
+    filename: str,
+    chunks: Iterable[str],
+    content_type: str = "text/plain",
+) -> dict[str, str | int | list[str]]:
     """存储文档及其分块，同名文件会被替换（覆盖上传）。
 
     流程：
@@ -221,10 +225,12 @@ def create_document(filename: str, chunks: Iterable[str], content_type: str = "t
     """
     document_id = str(uuid4())
     chunk_list = list(chunks)
+    replaced_document_ids: list[str] = []
     with get_db_session() as db:
         # 覆盖同名旧文档
         old_ids = db.scalars(select(Document.id).where(Document.filename == filename)).all()
         if old_ids:
+            replaced_document_ids = list(old_ids)
             db.execute(delete(DocumentChunk).where(DocumentChunk.document_id.in_(old_ids)))
             db.execute(delete(Document).where(Document.id.in_(old_ids)))
         # 写入新文档
@@ -239,7 +245,12 @@ def create_document(filename: str, chunks: Iterable[str], content_type: str = "t
                 )
             )
         db.commit()
-    return {"document_id": document_id, "filename": filename, "chunks_created": len(chunk_list)}
+    return {
+        "document_id": document_id,
+        "filename": filename,
+        "chunks_created": len(chunk_list),
+        "replaced_document_ids": replaced_document_ids,
+    }
 
 
 def delete_document(document_id: str) -> bool:
@@ -299,6 +310,20 @@ def get_document_detail(document_id: str) -> dict[str, str | int | list[dict[str
 # ============================================================
 # RAG 检索
 # ============================================================
+
+
+def list_search_chunks() -> list[dict[str, str]]:
+    """返回检索所需的全部片段快照，数据库仍是知识内容的事实来源。"""
+    with get_db_session() as db:
+        rows = db.execute(
+            select(DocumentChunk.id, Document.filename, DocumentChunk.content)
+            .join(Document, Document.id == DocumentChunk.document_id)
+            .order_by(DocumentChunk.id.asc())
+        ).all()
+    return [
+        {"chunk_id": chunk_id, "source": filename, "snippet": content}
+        for chunk_id, filename, content in rows
+    ]
 
 
 def _tokens(text: str) -> set[str]:

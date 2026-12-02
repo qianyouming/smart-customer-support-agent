@@ -1,0 +1,67 @@
+[
+  {
+    "chunk_id": "refund-1",
+    "source": "refund_policy.txt",
+    "snippet": "退款申请审核通过后，款项通常在 3-5 个工作日内按原支付路径退回。银行卡到账时间可能因发卡行处理速度略有延迟。"
+  },
+  {
+    "chunk_id": "order-1",
+    "source": "order_policy.txt",
+    "snippet": "商品签收后七天内，在商品完好且附件齐全的情况下可以申请退货。定制商品和已拆封的食品不支持无理由退货。"
+  },
+  {
+    "chunk_id": "order-2",
+    "source": "order_policy.txt",
+    "snippet": "订单在仓库发货前可以在订单详情页取消。若订单已经出库，需要按退货流程处理。"
+  },
+  {
+    "chunk_id": "invoice-1",
+    "source": "invoice_guide.txt",
+    "snippet": "用户可在订单完成后 30 天内申请电子发票。进入订单详情，填写开票抬头和税号后提交，审核通过后发送至预留邮箱。"
+  },
+  {
+    "chunk_id": "delivery-1",
+    "source": "delivery_policy.txt",
+    "snippet": "现货商品一般在付款后 48 小时内发货。普通地区预计 2-4 天送达，节假日和大促期间可能顺延。"
+  },
+  {
+    "chunk_id": "delivery-2",
+    "source": "delivery_policy.txt",
+    "snippet": "偏远地区支持配送，但部分地区可能仅支持邮政快递，具体范围以下单页面的地址校验结果为准。"
+  },
+  {
+    "chunk_id": "shipping-1",
+    "source": "shipping_fee.txt",
+    "snippet": "单笔订单满 99 元免基础运费。未满 99 元收取 8 元基础运费，偏远地区和大件商品可能产生额外费用。"
+  },
+  {
+    "chunk_id": "account-1",
+    "source": "account_security.txt",
+    "snippet": "忘记密码时，可在登录页选择找回密码，通过绑定手机号完成短信验证并设置新密码。验证码有效期为五分钟。"
+  },
+  {
+    "chunk_id": "account-2",
+    "source": "account_security.txt",
+    "snippet": "连续五次输入错误密码后，账号将临时锁定 30 分钟。也可以通过已绑定手机号进行身份验证后立即解锁。"
+  },
+  {
+    "chunk_id": "member-1",
+    "source": "member_guide.txt",
+    "snippet": "会员积分按实际支付金额累计，每消费 1 元累计 1 积分。积分会在次年 1 月 1 日清零，请及时使用。"
+  },
+  {
+    "chunk_id": "member-2",
+    "source": "member_guide.txt",
+    "snippet": "会员等级每自然年评估一次，过去 12 个月累计消费达到对应门槛即可保级或升级。"
+  },
+  {
+    "chunk_id": "privacy-1",
+    "source": "privacy_policy.txt",
+    "snippet": "平台仅在提供服务和处理订单所必需的范围内使用个人信息，不会向无关第三方出售个人信息。注销账号后，数据将按法律要求删除或匿名化。"
+  },
+  {
+    "chunk_id": "support-1",
+    "source": "support_hours.txt",
+    "snippet": "在线人工客服服务时间为每天 09:00-21:00。非服务时段可以提交工单，客服人员会在下一个工作时段回复。"
+  }
+]

@@ -51,8 +51,17 @@ def _needs_search(message: str) -> bool:
 
 def _asks_for_human(message: str) -> bool:
     """检测用户是否明确要求转接人工客服。"""
-    keywords = ["人工", "真人", "客服", "转人工", "联系人员", "联系售后"]
-    return any(keyword in message for keyword in keywords)
+    request_phrases = [
+        "转人工",
+        "转接人工",
+        "找人工",
+        "要人工",
+        "人工处理",
+        "联系人工",
+        "找真人",
+        "人工坐席",
+    ]
+    return any(phrase in message for phrase in request_phrases)
 
 
 # ============================================================
@@ -133,10 +142,16 @@ def run_agent(message: str, state: AgentState) -> ChatResponse:
 
     # --- 人工介入判断 ---
     # 触发条件：用户明确要求 或 请求了文档检索但未找到任何引用
-    need_human = _asks_for_human(message) or (retrieval_requested and not citations)
+    explicit_human_request = _asks_for_human(message)
+    evidence_missing = retrieval_requested and not citations
+    need_human = explicit_human_request or evidence_missing
     handoff_reason = None
     if need_human:
-        handoff_reason = "知识库证据不足或用户明确要求人工介入。"
+        handoff_reason = (
+            "用户明确要求人工介入。"
+            if explicit_human_request
+            else "知识库证据不足。"
+        )
 
     # --- 组装 LLM 上下文 ---
     recent_messages = state.messages[-settings.max_history_messages :]
@@ -145,7 +160,9 @@ def run_agent(message: str, state: AgentState) -> ChatResponse:
 
     # --- 生成回答 ---
     # 当用户要求文档证据但知识库无相关内容时，拒绝幻觉，建议转人工
-    if need_human and retrieval_requested and not citations:
+    if explicit_human_request:
+        answer = "已为你标记人工介入需求，客服人员会继续跟进。"
+    elif evidence_missing:
         answer = "当前知识库没有足够依据回答这个问题，建议转人工处理。"
     elif used_tools and used_tools[-1].tool_name == "calculator":
         # 计算器结果直接作为回答

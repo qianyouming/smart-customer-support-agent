@@ -10,6 +10,7 @@ from app.db.crud import delete_document, get_document_detail
 from app.rag.ingest import ingest_text
 from app.rag.extractors import extract_upload_text
 from app.rag.store import list_documents
+from app.rag.vector_store import get_vector_store
 from app.schemas.file import DocumentDetail, DocumentIngestResponse, DocumentSummary
 
 router = APIRouter(prefix="/api/files", tags=["files"])
@@ -53,4 +54,5 @@ def remove_file(document_id: str) -> dict[str, bool]:
     deleted = delete_document(document_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Document not found.")
+    get_vector_store().delete_document(document_id)
     return {"deleted": True}
