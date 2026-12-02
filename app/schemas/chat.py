@@ -50,6 +50,8 @@ class ChatResponse(BaseModel):
     Attributes:
         answer: 生成的回答文本
         session_id: 会话 ID
+        assistant_message_id: 助手回答的数据库消息 ID，用于提交反馈
+        generation_mode: 实际回答生成模式（mock / llm）
         used_tools: 本轮使用的工具列表（展示在调试面板）
         citations: 引用来源列表（RAG 场景）
         need_human: 是否需要转人工处理
@@ -58,6 +60,8 @@ class ChatResponse(BaseModel):
 
     answer: str
     session_id: str
+    assistant_message_id: int
+    generation_mode: str
     used_tools: list[ToolTrace] = Field(default_factory=list)
     citations: list[Citation] = Field(default_factory=list)
     need_human: bool = False

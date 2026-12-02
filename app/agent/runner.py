@@ -16,7 +16,7 @@ import re
 from app.agent.state import AgentState
 from app.core.config import settings
 from app.db.crud import add_message, add_tool_call
-from app.llm.client import generate_answer
+from app.llm.client import active_generation_mode, generate_answer
 from app.schemas.chat import ChatResponse, Citation, ToolTrace
 from app.tools import calculator, retrieval, search
 
@@ -176,12 +176,21 @@ def run_agent(message: str, state: AgentState) -> ChatResponse:
     state.messages.append({"role": "assistant", "content": answer})
     state.tool_traces.extend(used_tools)
 
-    add_message(state.session_id, "assistant", answer)
+    assistant_message_id = add_message(
+        state.session_id,
+        "assistant",
+        answer,
+        need_human=need_human,
+        retrieval_requested=retrieval_requested,
+        citation_count=len(citations),
+    )
     _record_tool_calls(state.session_id, used_tools)
 
     return ChatResponse(
         answer=answer,
         session_id=state.session_id,
+        assistant_message_id=assistant_message_id,
+        generation_mode=active_generation_mode(),
         used_tools=used_tools,
         citations=citations,
         need_human=need_human,

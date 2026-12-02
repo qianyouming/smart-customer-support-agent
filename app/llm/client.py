@@ -17,6 +17,11 @@ def has_real_llm() -> bool:
     return settings.use_real_llm and bool(settings.openai_api_key)
 
 
+def active_generation_mode() -> str:
+    """返回当前实际使用的回答生成模式。"""
+    return "llm" if has_real_llm() else "mock"
+
+
 def _mock_answer(message: str, context: str | None = None) -> str:
     """确定性的模拟回答，用于本地演示和自动化测试。
 
@@ -35,14 +40,24 @@ def _mock_answer(message: str, context: str | None = None) -> str:
             ]
             if sentences:
                 query_terms = set(tokenize(message))
-                ranked = sorted(
-                    sentences,
-                    key=lambda sentence: (
-                        -len(query_terms & set(tokenize(sentence))),
-                        len(sentence),
+                scored = sorted(
+                    (
+                        (
+                            len(query_terms & set(tokenize(sentence))),
+                            index,
+                            sentence,
+                        )
+                        for index, sentence in enumerate(sentences)
                     ),
+                    key=lambda item: (-item[0], item[1]),
                 )
-                return f"根据知识库：{ranked[0][:220]}"
+                selected = [item for item in scored[:2] if item[0] > 0]
+                if not selected:
+                    selected = scored[:1]
+                selected.sort(key=lambda item: item[1])
+                return "根据知识库：" + " ".join(
+                    item[2] for item in selected
+                )[:440]
 
     lowered = message.lower()
     if "退款" in message:

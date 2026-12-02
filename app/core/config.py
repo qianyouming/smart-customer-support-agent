@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     hybrid_bm25_weight: float = 1.0              # BM25 排名在融合中的权重
     hybrid_vector_weight: float = 1.0            # 向量排名在融合中的权重
     hybrid_min_vector_similarity: float = 0.2    # 哈希向量最低余弦相似度
-    hybrid_min_semantic_similarity: float = 0.52 # 语义模型最低余弦相似度
+    hybrid_min_semantic_similarity: float = 0.56 # 语义模型最低余弦相似度
     chroma_path: str = "data/chroma"             # Chroma 持久化目录
     embedding_backend: str = "hashing"           # hashing 或 sentence-transformers
     embedding_model: str = "BAAI/bge-small-zh-v1.5"

@@ -17,9 +17,12 @@ class SessionSummary(BaseModel):
 class SessionMessage(BaseModel):
     """会话中的一条持久化消息。"""
 
+    id: int
     role: str                           # "user" 或 "assistant"
     content: str
     created_at: str
+    feedback_rating: str | None = None
+    feedback_reason: str | None = None
 
 
 class SessionRenameRequest(BaseModel):

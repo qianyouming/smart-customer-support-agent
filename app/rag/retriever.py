@@ -11,7 +11,7 @@ from collections import Counter
 from app.core.config import settings
 from app.db.crud import list_search_chunks
 from app.rag.rrf import reciprocal_rank_fusion
-from app.rag.tokenization import tokenize
+from app.rag.tokenization import tokenize, tokenize_words
 from app.rag.vector_store import VectorStore, get_vector_store
 
 
@@ -122,8 +122,19 @@ def rank_hybrid(
         max(candidate_k or settings.hybrid_candidate_k, top_k),
         len(chunks),
     )
+    active_store = store or get_vector_store()
     lexical_ids = rank_bm25(query, chunks, candidate_limit)
-    vector_ids = rank_vector(query, chunks, candidate_limit, store)
+    vector_ids = rank_vector(query, chunks, candidate_limit, active_store)
+    semantic_backend = (
+        getattr(getattr(active_store, "embedder", None), "backend", "")
+        == "sentence-transformers"
+    )
+    if (
+        semantic_backend
+        and not vector_ids
+        and not _has_strong_lexical_match(query, chunks, lexical_ids)
+    ):
+        return []
     fused = reciprocal_rank_fusion(
         {"bm25": lexical_ids, "vector": vector_ids},
         {
@@ -133,6 +144,61 @@ def rank_hybrid(
         k=settings.hybrid_rrf_k,
     )
     return [chunk_id for chunk_id, _ in fused[:top_k]]
+
+
+_CONVERSATIONAL_TERMS = {
+    "的", "了", "是", "有", "在", "和", "与", "或", "吗", "呢", "啊",
+    "什么", "怎么", "怎样", "如何", "多少", "多久", "几天", "几点",
+    "哪里", "哪个", "是否", "可以", "能否", "还能", "请问", "一下",
+    "根据", "上传", "文档", "资料", "知识库", "回答", "引用",
+    "你们", "我们", "我的", "这个", "那个", "具体", "相关", "问题",
+    "钱", "能", "会", "要", "给", "把", "被", "用", "做", "有",
+}
+
+_TERM_SYNONYMS = {
+    "到账": "到账",
+    "退回": "到账",
+    "入账": "到账",
+    "运费": "运费",
+    "邮费": "运费",
+    "发票": "发票",
+    "开票": "发票",
+    "账号": "账号",
+    "账户": "账号",
+}
+
+
+def _core_terms(text: str) -> set[str]:
+    """提取用于判断知识覆盖度的非口语化核心词。"""
+    terms = {
+        _TERM_SYNONYMS.get(token, token)
+        for token in tokenize_words(text)
+        if token not in _CONVERSATIONAL_TERMS
+        and token.strip()
+        and not (len(token) == 1 and "\u3400" <= token <= "\u9fff")
+    }
+    for phrase, canonical in _TERM_SYNONYMS.items():
+        if phrase in text:
+            terms.add(canonical)
+    return terms
+
+
+def _has_strong_lexical_match(
+    query: str,
+    chunks: list[dict[str, str]],
+    lexical_ids: list[str],
+) -> bool:
+    """核心问题词覆盖至少 60% 时，允许 BM25 作为独立证据。"""
+    query_terms = _core_terms(query)
+    if not query_terms or not lexical_ids:
+        return False
+    chunk_by_id = {chunk["chunk_id"]: chunk for chunk in chunks}
+    for chunk_id in lexical_ids:
+        chunk_terms = _core_terms(chunk_by_id[chunk_id]["snippet"])
+        coverage = len(query_terms & chunk_terms) / len(query_terms)
+        if coverage >= 0.6:
+            return True
+    return False
 
 
 def retrieve_ranked(

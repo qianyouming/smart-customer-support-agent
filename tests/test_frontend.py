@@ -19,6 +19,8 @@ def test_frontend_asset() -> None:
     assert response.status_code == 200
     assert "sendMessage" in response.text
     assert "loadSessions" in response.text
+    assert "submitFeedback" in response.text
+    assert "loadFeedbackStats" in response.text
 
 
 def test_document_detail_page() -> None:

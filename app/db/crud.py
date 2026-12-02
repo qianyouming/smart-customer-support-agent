@@ -14,7 +14,16 @@ from uuid import uuid4
 from sqlalchemy import delete, func, select
 
 from app.core.config import settings
-from app.db.models import ChatSession, Document, DocumentChunk, EvalResult, EvalRun, Message, ToolCall
+from app.db.models import (
+    AnswerFeedback,
+    ChatSession,
+    Document,
+    DocumentChunk,
+    EvalResult,
+    EvalRun,
+    Message,
+    ToolCall,
+)
 from app.db.session import get_db_session
 
 
@@ -76,7 +85,15 @@ def ensure_session(session_id: str) -> None:
             db.commit()
 
 
-def add_message(session_id: str, role: str, content: str) -> int:
+def add_message(
+    session_id: str,
+    role: str,
+    content: str,
+    *,
+    need_human: bool = False,
+    retrieval_requested: bool = False,
+    citation_count: int = 0,
+) -> int:
     """持久化一条消息，并在必要时更新会话标题和时间戳。
 
     逻辑：
@@ -85,7 +102,14 @@ def add_message(session_id: str, role: str, content: str) -> int:
     """
     ensure_session(session_id)
     with get_db_session() as db:
-        record = Message(session_id=session_id, role=role, content=content)
+        record = Message(
+            session_id=session_id,
+            role=role,
+            content=content,
+            need_human=need_human,
+            retrieval_requested=retrieval_requested,
+            citation_count=citation_count,
+        )
         db.add(record)
         session = db.get(ChatSession, session_id)
         if session is not None:
@@ -175,14 +199,177 @@ def delete_session(session_id: str) -> bool:
         return True
 
 
-def list_session_messages(session_id: str) -> list[dict[str, str]]:
-    """返回指定会话的所有消息，按时间正序排列。"""
+def list_session_messages(session_id: str) -> list[dict[str, str | int | None]]:
+    """返回指定会话的所有消息及已有反馈，按时间正序排列。"""
     ensure_session(session_id)
     with get_db_session() as db:
-        rows = db.scalars(
-            select(Message).where(Message.session_id == session_id).order_by(Message.id.asc())
+        rows = db.execute(
+            select(Message, AnswerFeedback.rating, AnswerFeedback.reason)
+            .outerjoin(AnswerFeedback, AnswerFeedback.message_id == Message.id)
+            .where(Message.session_id == session_id)
+            .order_by(Message.id.asc())
         ).all()
-    return [{"role": row.role, "content": row.content, "created_at": row.created_at.isoformat()} for row in rows]
+    return [
+        {
+            "id": message.id,
+            "role": message.role,
+            "content": message.content,
+            "created_at": message.created_at.isoformat(),
+            "feedback_rating": feedback_rating,
+            "feedback_reason": feedback_reason,
+        }
+        for message, feedback_rating, feedback_reason in rows
+    ]
+
+
+# ============================================================
+# 回答反馈
+# ============================================================
+
+
+def upsert_answer_feedback(
+    assistant_message_id: int,
+    rating: str,
+    reason: str = "",
+) -> dict[str, str | int | datetime] | None:
+    """新增或更新一条回答反馈。
+
+    同一条回答只保留一条反馈；用户改变评价时更新原记录。
+    """
+    with get_db_session() as db:
+        message = db.get(Message, assistant_message_id)
+        if message is None or message.role != "assistant":
+            return None
+
+        feedback = db.scalar(
+            select(AnswerFeedback).where(
+                AnswerFeedback.message_id == assistant_message_id
+            )
+        )
+        if feedback is None:
+            feedback = AnswerFeedback(
+                message_id=message.id,
+                session_id=message.session_id,
+                rating=rating,
+                reason=reason.strip(),
+            )
+            db.add(feedback)
+        else:
+            feedback.rating = rating
+            feedback.reason = reason.strip()
+            feedback.updated_at = datetime.now()
+
+        db.commit()
+        db.refresh(feedback)
+        return {
+            "id": feedback.id,
+            "assistant_message_id": feedback.message_id,
+            "session_id": feedback.session_id,
+            "rating": feedback.rating,
+            "reason": feedback.reason,
+            "created_at": feedback.created_at,
+            "updated_at": feedback.updated_at,
+        }
+
+
+def get_feedback_stats() -> dict[str, int | float]:
+    """返回全量反馈统计，用于知识服务质量评价。"""
+    with get_db_session() as db:
+        total = (
+            db.scalar(
+                select(func.count(AnswerFeedback.id))
+                .join(ChatSession, ChatSession.id == AnswerFeedback.session_id)
+                .where(ChatSession.is_test.is_(False))
+            )
+            or 0
+        )
+        helpful = (
+            db.scalar(
+                select(func.count(AnswerFeedback.id))
+                .join(ChatSession, ChatSession.id == AnswerFeedback.session_id)
+                .where(
+                    ChatSession.is_test.is_(False),
+                    AnswerFeedback.rating == "helpful",
+                )
+            )
+            or 0
+        )
+        sessions_with_feedback = (
+            db.scalar(
+                select(func.count(func.distinct(AnswerFeedback.session_id)))
+                .join(ChatSession, ChatSession.id == AnswerFeedback.session_id)
+                .where(ChatSession.is_test.is_(False))
+            )
+            or 0
+        )
+        assistant_answers = (
+            db.scalar(
+                select(func.count(Message.id))
+                .join(ChatSession, ChatSession.id == Message.session_id)
+                .where(
+                    ChatSession.is_test.is_(False),
+                    Message.role == "assistant",
+                )
+            )
+            or 0
+        )
+        handoff_count = (
+            db.scalar(
+                select(func.count(Message.id))
+                .join(ChatSession, ChatSession.id == Message.session_id)
+                .where(
+                    ChatSession.is_test.is_(False),
+                    Message.role == "assistant",
+                    Message.need_human.is_(True),
+                )
+            )
+            or 0
+        )
+        retrieval_requests = (
+            db.scalar(
+                select(func.count(Message.id))
+                .join(ChatSession, ChatSession.id == Message.session_id)
+                .where(
+                    ChatSession.is_test.is_(False),
+                    Message.role == "assistant",
+                    Message.retrieval_requested.is_(True),
+                )
+            )
+            or 0
+        )
+        citation_hits = (
+            db.scalar(
+                select(func.count(Message.id))
+                .join(ChatSession, ChatSession.id == Message.session_id)
+                .where(
+                    ChatSession.is_test.is_(False),
+                    Message.role == "assistant",
+                    Message.retrieval_requested.is_(True),
+                    Message.citation_count > 0,
+                )
+            )
+            or 0
+        )
+    unhelpful = total - helpful
+    return {
+        "total": total,
+        "helpful": helpful,
+        "unhelpful": unhelpful,
+        "satisfaction_rate": round(helpful / total, 4) if total else 0.0,
+        "sessions_with_feedback": sessions_with_feedback,
+        "assistant_answers": assistant_answers,
+        "feedback_coverage": (
+            round(total / assistant_answers, 4) if assistant_answers else 0.0
+        ),
+        "handoff_count": handoff_count,
+        "retrieval_requests": retrieval_requests,
+        "citation_hits": citation_hits,
+        "citation_hit_rate": (
+            round(citation_hits / retrieval_requests, 4)
+            if retrieval_requests
+            else 0.0
+        ),
+    }
 
 
 # ============================================================

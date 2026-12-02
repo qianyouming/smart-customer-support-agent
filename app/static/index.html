@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Smart Customer Support Agent</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20260614-codex-sidebar-2" />
+    <link rel="stylesheet" href="/static/styles.css?v=20261202-feedback-1" />
   </head>
   <body>
     <!-- Three-column console: session/doc sidebar, chat workspace, and trace panel. -->
@@ -87,8 +87,17 @@
           <h3>引用来源</h3>
           <div id="citations" class="trace-list empty">暂无引用</div>
         </div>
+        <div class="trace-block">
+          <div class="trace-head compact">
+            <h3>反馈统计</h3>
+            <button id="refreshFeedbackStats" type="button">刷新</button>
+          </div>
+          <div id="feedbackStats" class="feedback-stats">
+            <span>加载中</span>
+          </div>
+        </div>
       </aside>
     </main>
-    <script src="/static/app.js?v=20260614-codex-sidebar-2"></script>
+    <script src="/static/app.js?v=20261202-feedback-1"></script>
   </body>
 </html>

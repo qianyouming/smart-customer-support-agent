@@ -45,6 +45,8 @@ It is not just a chat demo. It is a small but complete Agent MVP that shows how 
 - **知识库上传与解析**：支持 `.txt`、`.md`、`.csv`、`.json`、`.pdf`
 - **RAG 问答链路**：支持 `upload -> chunk -> retrieve -> answer -> citations`
 - **混合检索**：使用 `BM25 + Chroma + RRF` 兼顾精确词项和语义召回
+- **回答质量反馈**：支持有用/无用评价、原因记录和反馈统计
+- **知识服务质量指标**：统计满意率、反馈覆盖率、人工介入和引用命中率
 - **工具路由**：内置 `calculator`、`search`、`retrieval`
 - **双模式模型调用**：默认 `mock` 模式，也支持切换到真实 LLM 接口
 - **前端可演示闭环**：支持聊天、知识库查看、文档详情查看
@@ -365,6 +367,7 @@ sample_docs/agent_intro.txt
 │   └── tools/
 ├── docs/
 ├── evals/
+├── scripts/
 ├── sample_docs/
 ├── tests/
 ├── docker-compose.yml
@@ -385,7 +388,7 @@ sample_docs/agent_intro.txt
 cd D:\knowledge-agent
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-semantic.txt
 uvicorn app.main:app --reload
 ```
 
@@ -464,6 +467,14 @@ MODEL=your_model_name
 - `USE_REAL_LLM=true`：走真实模型接口
 - `OPENAI_BASE_URL`：支持 OpenAI 兼容接口，不限于官方 OpenAI
 
+真实模型配置完成后可执行：
+
+```powershell
+python -m scripts.check_llm
+```
+
+该脚本会检查密钥与模型配置，并发起一次最小请求验证接口。
+
 ---
 
 <a id="scope"></a>
@@ -476,12 +487,13 @@ MODEL=your_model_name
 - RAG 主链路
 - 会话管理
 - 文档上传与知识库查看
+- 回答反馈与知识服务质量统计
 - Docker 与云服务器部署
 
 以下部分还没有做成企业级版本：
 
 - 多用户登录鉴权
-- 向量数据库检索
+- 多租户数据隔离
 - 权限隔离
 - 限流与防刷
 - 复杂工作流编排

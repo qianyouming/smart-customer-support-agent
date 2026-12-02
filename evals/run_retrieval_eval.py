@@ -8,6 +8,7 @@ methods directly on the same corpus.
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -72,6 +73,18 @@ def _first_relevant_rank(
     return None
 
 
+def _percentile(values: list[float], percentile: float) -> float:
+    """返回升序样本的线性插值百分位。"""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * percentile
+    lower = int(position)
+    upper = min(lower + 1, len(ordered) - 1)
+    fraction = position - lower
+    return ordered[lower] + (ordered[upper] - ordered[lower]) * fraction
+
+
 def _evaluate_strategy(
     name: str,
     questions: list[dict[str, str]],
@@ -81,6 +94,7 @@ def _evaluate_strategy(
     chunk_by_id = {chunk["chunk_id"]: chunk for chunk in chunks}
     rows = []
     for item in questions:
+        started = time.perf_counter()
         if name == "bm25":
             ranked_ids = rank_bm25(item["question"], chunks, 5)
         elif name == "vector":
@@ -92,40 +106,86 @@ def _evaluate_strategy(
                 5,
                 vector_ranker,
             )
+        latency_ms = (time.perf_counter() - started) * 1000
         rank = _first_relevant_rank(
             ranked_ids,
             item["expected_source"],
             chunk_by_id,
+        ) if item["expected_source"] else None
+        top_snippet = chunk_by_id[ranked_ids[0]]["snippet"] if ranked_ids else ""
+        answer_ok = (
+            bool(item["expected_phrase"])
+            and item["expected_phrase"] in top_snippet
         )
+        no_answer_ok = item["expected_source"] is None and not ranked_ids
         rows.append(
             {
                 "question": item["question"],
                 "type": item["type"],
                 "expected_source": item["expected_source"],
+                "expected_phrase": item["expected_phrase"],
                 "first_relevant_rank": rank,
+                "answer_ok_at_1": answer_ok,
+                "no_answer_ok": no_answer_ok,
                 "ranked_sources": [chunk_by_id[chunk_id]["source"] for chunk_id in ranked_ids],
+                "latency_ms": round(latency_ms, 3),
             }
         )
 
-    total = len(rows)
+    answerable_rows = [row for row in rows if row["expected_source"]]
+    no_answer_rows = [row for row in rows if row["expected_source"] is None]
+    answerable_total = len(answerable_rows)
+    no_answer_total = len(no_answer_rows)
+    latencies = [float(row["latency_ms"]) for row in rows]
     summary: dict[str, float | int | str] = {
         "strategy": name,
-        "questions": total,
-        "hit_at_1": round(sum(row["first_relevant_rank"] == 1 for row in rows) / total, 4),
+        "questions": len(rows),
+        "answerable_questions": answerable_total,
+        "no_answer_questions": no_answer_total,
+        "hit_at_1": round(
+            sum(row["first_relevant_rank"] == 1 for row in answerable_rows)
+            / answerable_total,
+            4,
+        ) if answerable_total else 0.0,
         "hit_at_3": round(
             sum(
                 row["first_relevant_rank"] is not None
                 and int(row["first_relevant_rank"]) <= 3
-                for row in rows
+                for row in answerable_rows
             )
-            / total,
+            / answerable_total,
             4,
-        ),
+        ) if answerable_total else 0.0,
         "mrr_at_5": round(
-            sum(1 / int(row["first_relevant_rank"]) for row in rows if row["first_relevant_rank"])
-            / total,
+            sum(
+                1 / int(row["first_relevant_rank"])
+                for row in answerable_rows
+                if row["first_relevant_rank"]
+            )
+            / answerable_total,
             4,
-        ),
+        ) if answerable_total else 0.0,
+        "extractive_answer_accuracy_at_1": round(
+            sum(bool(row["answer_ok_at_1"]) for row in answerable_rows)
+            / answerable_total,
+            4,
+        ) if answerable_total else 0.0,
+        "citation_accuracy_at_3": round(
+            sum(
+                row["first_relevant_rank"] is not None
+                and int(row["first_relevant_rank"]) <= 3
+                for row in answerable_rows
+            )
+            / answerable_total,
+            4,
+        ) if answerable_total else 0.0,
+        "no_answer_accuracy": round(
+            sum(bool(row["no_answer_ok"]) for row in no_answer_rows)
+            / no_answer_total,
+            4,
+        ) if no_answer_total else 0.0,
+        "avg_latency_ms": round(sum(latencies) / len(latencies), 3),
+        "p95_latency_ms": round(_percentile(latencies, 0.95), 3),
     }
     return summary, rows
 
@@ -141,6 +201,9 @@ def main() -> None:
 
     chunks, questions = _load_inputs()
     vector_ranker = InMemoryVectorRanker(chunks, args.embedding_backend)
+    # 预热 jieba 等一次性初始化成本，避免首个查询污染延迟统计。
+    rank_bm25(questions[0]["question"], chunks, 1)
+    vector_ranker.search(questions[0]["question"], chunks, 1)
     results = {}
     details = {}
     for strategy in ("bm25", "vector", "hybrid"):

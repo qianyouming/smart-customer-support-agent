@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.chat import router as chat_router
+from app.api.feedback import router as feedback_router
 from app.api.files import router as files_router
 from app.api.health import router as health_router
 from app.api.sessions import router as sessions_router
@@ -40,6 +41,7 @@ app = FastAPI(
 # 注册各功能模块的路由
 app.include_router(health_router)       # 健康检查
 app.include_router(chat_router)         # 聊天对话
+app.include_router(feedback_router)     # 回答反馈与统计
 app.include_router(files_router)        # 文件/知识库管理
 app.include_router(sessions_router)     # 会话管理
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

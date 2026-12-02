@@ -40,9 +40,41 @@ class Message(Base):
     session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id"), index=True)
     role: Mapped[str] = mapped_column(String(32))       # "user" 或 "assistant"
     content: Mapped[str] = mapped_column(Text)          # 消息内容
+    need_human: Mapped[bool] = mapped_column(Boolean, default=False)
+    retrieval_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    citation_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     session: Mapped[ChatSession] = relationship(back_populates="messages")
+    feedback: Mapped["AnswerFeedback | None"] = relationship(
+        back_populates="message",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
+
+
+class AnswerFeedback(Base):
+    """回答质量反馈：记录用户对某条助手回答的评价。"""
+
+    __tablename__ = "answer_feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    message_id: Mapped[int] = mapped_column(
+        ForeignKey("messages.id"),
+        unique=True,
+        index=True,
+    )
+    session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id"), index=True)
+    rating: Mapped[str] = mapped_column(String(16))  # helpful / unhelpful
+    reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    message: Mapped[Message] = relationship(back_populates="feedback")
 
 
 class Document(Base):

@@ -15,15 +15,22 @@ def test_upload_and_retrieve() -> None:
     )
     assert response.status_code == 200
     assert response.json()["chunks_created"] == 1
-
-    chat_response = client.post(
-        "/api/chat",
-        json={"message": "根据上传文档回答：RAG 是什么？", "session_id": "retrieval-test"},
-    )
-    assert chat_response.status_code == 200
-    body = chat_response.json()
-    assert any(tool["tool_name"] == "retrieval" for tool in body["used_tools"])
-    assert body["citations"]
+    document_id = response.json()["document_id"]
+    try:
+        chat_response = client.post(
+            "/api/chat",
+            json={
+                "message": "根据上传文档回答：RAG 是什么？",
+                "session_id": "test-retrieval",
+            },
+        )
+        assert chat_response.status_code == 200
+        body = chat_response.json()
+        assert any(tool["tool_name"] == "retrieval" for tool in body["used_tools"])
+        assert body["citations"]
+    finally:
+        client.delete(f"/api/files/{document_id}")
+        client.delete("/api/sessions/test-retrieval")
 
 
 def test_document_detail_contains_chunks() -> None:
@@ -33,13 +40,15 @@ def test_document_detail_contains_chunks() -> None:
     )
     assert response.status_code == 200
     document_id = response.json()["document_id"]
-
-    detail_response = client.get(f"/api/files/{document_id}")
-    assert detail_response.status_code == 200
-    body = detail_response.json()
-    assert body["filename"] == "detail.txt"
-    assert body["chunks_count"] == 1
-    assert body["chunks"][0]["content"] == "Knowledge base detail content."
+    try:
+        detail_response = client.get(f"/api/files/{document_id}")
+        assert detail_response.status_code == 200
+        body = detail_response.json()
+        assert body["filename"] == "detail.txt"
+        assert body["chunks_count"] == 1
+        assert body["chunks"][0]["content"] == "Knowledge base detail content."
+    finally:
+        client.delete(f"/api/files/{document_id}")
 
 
 def test_delete_document() -> None:

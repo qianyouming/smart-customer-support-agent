@@ -1,18 +1,36 @@
-{"question":"退款几天到账？","expected_source":"refund_policy.txt","type":"exact"}
-{"question":"钱什么时候原路返回？","expected_source":"refund_policy.txt","type":"synonym"}
-{"question":"银行卡退款多久能收到？","expected_source":"refund_policy.txt","type":"synonym"}
-{"question":"收到商品多久可以退货？","expected_source":"order_policy.txt","type":"exact"}
-{"question":"已经下单了还能取消吗？","expected_source":"order_policy.txt","type":"synonym"}
-{"question":"怎么申请电子发票？","expected_source":"invoice_guide.txt","type":"exact"}
-{"question":"开票以后发到哪里？","expected_source":"invoice_guide.txt","type":"synonym"}
-{"question":"付款后多久发货？","expected_source":"delivery_policy.txt","type":"exact"}
-{"question":"偏远地区送不送货？","expected_source":"delivery_policy.txt","type":"exact"}
-{"question":"邮费满多少免运费？","expected_source":"shipping_fee.txt","type":"exact"}
-{"question":"忘记密码怎么办？","expected_source":"account_security.txt","type":"exact"}
-{"question":"账号登不进去怎么处理？","expected_source":"account_security.txt","type":"synonym"}
-{"question":"会员积分什么时候清零？","expected_source":"member_guide.txt","type":"exact"}
-{"question":"会员等级会掉下来吗？","expected_source":"member_guide.txt","type":"synonym"}
-{"question":"客服几点上班？","expected_source":"support_hours.txt","type":"exact"}
-{"question":"晚上十点还能找真人客服吗？","expected_source":"support_hours.txt","type":"synonym"}
-{"question":"我的个人信息会被卖给其他公司吗？","expected_source":"privacy_policy.txt","type":"exact"}
-{"question":"注销账号后数据怎么处理？","expected_source":"privacy_policy.txt","type":"synonym"}
+{"question":"退款几天到账？","expected_source":"refund_policy.txt","expected_phrase":"3-5 个工作日","type":"exact"}
+{"question":"钱什么时候原路返回？","expected_source":"refund_policy.txt","expected_phrase":"原支付路径","type":"synonym"}
+{"question":"银行卡退款多久能收到？","expected_source":"refund_policy.txt","expected_phrase":"3-5 个工作日","type":"synonym"}
+{"question":"收到商品多久可以退货？","expected_source":"order_policy.txt","expected_phrase":"七天内","type":"exact"}
+{"question":"已经下单了还能取消吗？","expected_source":"order_policy.txt","expected_phrase":"仓库发货前","type":"synonym"}
+{"question":"怎么申请电子发票？","expected_source":"invoice_guide.txt","expected_phrase":"订单详情","type":"exact"}
+{"question":"开票以后发到哪里？","expected_source":"invoice_guide.txt","expected_phrase":"预留邮箱","type":"synonym"}
+{"question":"付款后多久发货？","expected_source":"delivery_policy.txt","expected_phrase":"48 小时","type":"exact"}
+{"question":"偏远地区送不送货？","expected_source":"delivery_policy.txt","expected_phrase":"支持配送","type":"exact"}
+{"question":"邮费满多少免运费？","expected_source":"shipping_fee.txt","expected_phrase":"99 元免基础运费","type":"exact"}
+{"question":"忘记密码怎么办？","expected_source":"account_security.txt","expected_phrase":"找回密码","type":"exact"}
+{"question":"账号登不进去怎么处理？","expected_source":"account_security.txt","expected_phrase":"临时锁定 30 分钟","type":"synonym"}
+{"question":"会员积分什么时候清零？","expected_source":"member_guide.txt","expected_phrase":"次年 1 月 1 日","type":"exact"}
+{"question":"会员等级会掉下来吗？","expected_source":"member_guide.txt","expected_phrase":"保级或升级","type":"synonym"}
+{"question":"客服几点上班？","expected_source":"support_hours.txt","expected_phrase":"09:00-21:00","type":"exact"}
+{"question":"晚上十点还能找真人客服吗？","expected_source":"support_hours.txt","expected_phrase":"09:00-21:00","type":"synonym"}
+{"question":"我的个人信息会被卖给其他公司吗？","expected_source":"privacy_policy.txt","expected_phrase":"不会向无关第三方出售","type":"exact"}
+{"question":"注销账号后数据怎么处理？","expected_source":"privacy_policy.txt","expected_phrase":"删除或匿名化","type":"synonym"}
+{"question":"电子发票最晚什么时候申请？","expected_source":"invoice_guide.txt","expected_phrase":"30 天","type":"exact"}
+{"question":"发票审核通过后发到哪里？","expected_source":"invoice_guide.txt","expected_phrase":"预留邮箱","type":"exact"}
+{"question":"大促期间配送会延迟吗？","expected_source":"delivery_policy.txt","expected_phrase":"可能顺延","type":"synonym"}
+{"question":"大件商品的邮费也满99元免吗？","expected_source":"shipping_fee.txt","expected_phrase":"额外费用","type":"reasoning"}
+{"question":"密码连续输错几次会锁定？","expected_source":"account_security.txt","expected_phrase":"五次","type":"exact"}
+{"question":"账号被锁定多久？","expected_source":"account_security.txt","expected_phrase":"30 分钟","type":"exact"}
+{"question":"会员积分是怎样累计的？","expected_source":"member_guide.txt","expected_phrase":"每消费 1 元累计 1 积分","type":"synonym"}
+{"question":"消费达到什么条件才能升级会员？","expected_source":"member_guide.txt","expected_phrase":"累计消费达到对应门槛","type":"synonym"}
+{"question":"注销以后个人数据会一直保留吗？","expected_source":"privacy_policy.txt","expected_phrase":"删除或匿名化","type":"reasoning"}
+{"question":"未发货的订单在哪里取消？","expected_source":"order_policy.txt","expected_phrase":"订单详情页","type":"exact"}
+{"question":"哪些商品不支持无理由退货？","expected_source":"order_policy.txt","expected_phrase":"定制商品","type":"exact"}
+{"question":"未满99元要收多少基础运费？","expected_source":"shipping_fee.txt","expected_phrase":"8 元基础运费","type":"exact"}
+{"question":"外星人购买的设备保修几年？","expected_source":null,"expected_phrase":null,"type":"no_answer"}
+{"question":"你们支持比特币付款吗？","expected_source":null,"expected_phrase":null,"type":"no_answer"}
+{"question":"上海海外仓的具体地址是什么？","expected_source":null,"expected_phrase":null,"type":"no_answer"}
+{"question":"会员生日会送什么礼品？","expected_source":null,"expected_phrase":null,"type":"no_answer"}
+{"question":"客服微信是多少？","expected_source":null,"expected_phrase":null,"type":"no_answer"}
+{"question":"电子合同怎么加盖公司公章？","expected_source":null,"expected_phrase":null,"type":"no_answer"}

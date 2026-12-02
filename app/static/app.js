@@ -23,11 +23,50 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function appendMessage(role, content) {
+function appendMessage(role, content, options = {}) {
   const messages = $("#messages");
   const el = document.createElement("div");
   el.className = `message ${role}`;
-  el.textContent = content;
+  const body = document.createElement("div");
+  body.className = "message-body";
+  body.textContent = content;
+  el.appendChild(body);
+
+  if (role === "assistant" && options.messageId) {
+    const feedback = document.createElement("div");
+    feedback.className = "answer-feedback";
+    feedback.dataset.messageId = String(options.messageId);
+
+    const label = document.createElement("span");
+    label.className = "feedback-label";
+    label.textContent = options.feedbackRating ? "已反馈" : "这条回答有帮助吗？";
+
+    const reason = document.createElement("input");
+    reason.className = "feedback-reason";
+    reason.type = "text";
+    reason.maxLength = 500;
+    reason.placeholder = "可选：补充反馈原因";
+    reason.value = options.feedbackReason || "";
+
+    const helpful = document.createElement("button");
+    helpful.type = "button";
+    helpful.dataset.feedbackRating = "helpful";
+    helpful.textContent = "有用";
+    helpful.addEventListener("click", () => submitFeedback(el, "helpful"));
+
+    const unhelpful = document.createElement("button");
+    unhelpful.type = "button";
+    unhelpful.dataset.feedbackRating = "unhelpful";
+    unhelpful.textContent = "无用";
+    unhelpful.addEventListener("click", () => submitFeedback(el, "unhelpful"));
+
+    feedback.append(label, reason, helpful, unhelpful);
+    el.appendChild(feedback);
+    if (options.feedbackRating) {
+      setFeedbackSelection(feedback, options.feedbackRating);
+    }
+  }
+
   messages.appendChild(el);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -48,7 +87,58 @@ function hasUserMessage() {
 
 function renderMessages(messages) {
   $("#messages").innerHTML = "";
-  messages.forEach((message) => appendMessage(message.role, message.content));
+  messages.forEach((message) => {
+    appendMessage(message.role, message.content, {
+      messageId: message.role === "assistant" ? message.id : null,
+      feedbackRating: message.feedback_rating,
+      feedbackReason: message.feedback_reason,
+    });
+  });
+}
+
+function setFeedbackSelection(container, rating) {
+  container.dataset.rating = rating;
+  container.querySelectorAll("[data-feedback-rating]").forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.feedbackRating === rating,
+    );
+  });
+}
+
+async function submitFeedback(messageElement, rating) {
+  const container = messageElement.querySelector(".answer-feedback");
+  const messageId = Number(container.dataset.messageId);
+  const reason = container.querySelector(".feedback-reason").value.trim();
+  const buttons = container.querySelectorAll("button");
+  const label = container.querySelector(".feedback-label");
+  buttons.forEach((button) => {
+    button.disabled = true;
+  });
+
+  try {
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        assistant_message_id: messageId,
+        rating,
+        reason,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error("feedback request failed");
+    }
+    setFeedbackSelection(container, rating);
+    label.textContent = "反馈已保存";
+    await loadFeedbackStats();
+  } catch {
+    label.textContent = "反馈保存失败，请重试";
+  } finally {
+    buttons.forEach((button) => {
+      button.disabled = false;
+    });
+  }
 }
 
 function renderHandoff(needHuman, reason) {
@@ -130,6 +220,42 @@ async function checkHealth() {
   } catch {
     $("#healthDot").classList.remove("ok");
     $("#healthText").textContent = "offline";
+  }
+}
+
+async function loadFeedbackStats() {
+  const target = $("#feedbackStats");
+  try {
+    const response = await fetch("/api/feedback/stats");
+    if (!response.ok) throw new Error("feedback stats failed");
+    const stats = await response.json();
+    const rate = Math.round(stats.satisfaction_rate * 1000) / 10;
+    target.className = "feedback-stats";
+    target.innerHTML = `
+      <div class="feedback-metric">
+        <strong>${rate}%</strong>
+        <span>满意率</span>
+      </div>
+      <div class="feedback-metric">
+        <strong>${stats.total}</strong>
+        <span>反馈数</span>
+      </div>
+      <div class="feedback-metric">
+        <strong>${stats.unhelpful}</strong>
+        <span>无用数</span>
+      </div>
+      <div class="feedback-metric">
+        <strong>${stats.handoff_count}</strong>
+        <span>人工介入</span>
+      </div>
+      <div class="feedback-metric">
+        <strong>${Math.round(stats.citation_hit_rate * 1000) / 10}%</strong>
+        <span>引用命中</span>
+      </div>
+    `;
+  } catch {
+    target.className = "trace-list empty";
+    target.textContent = "反馈统计暂不可用";
   }
 }
 
@@ -406,10 +532,13 @@ async function sendMessage(message) {
     const result = await response.json();
 
     setSession(result.session_id);
-    appendMessage("assistant", result.answer);
+    appendMessage("assistant", result.answer, {
+      messageId: result.assistant_message_id,
+    });
     renderHandoff(result.need_human, result.handoff_reason);
     renderTools(result.used_tools || []);
     renderCitations(result.citations || []);
+    await loadFeedbackStats();
     await loadSessions();
   } catch (error) {
     appendMessage("assistant", `请求失败：${error.message}`);
@@ -440,6 +569,7 @@ $("#refreshFiles").addEventListener("click", async () => {
 
 $("#refreshSessions").addEventListener("click", loadSessions);
 $("#sessionSearch").addEventListener("input", renderSessions);
+$("#refreshFeedbackStats").addEventListener("click", loadFeedbackStats);
 
 $("#newSession").addEventListener("click", async () => {
   // Avoid filling the sidebar with empty sessions.
@@ -467,3 +597,4 @@ resetTrace();
 checkHealth();
 loadFiles();
 loadSessions();
+loadFeedbackStats();

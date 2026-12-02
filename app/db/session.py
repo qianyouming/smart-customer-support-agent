@@ -37,6 +37,7 @@ def init_db() -> None:
     """创建所有表并执行兼容性迁移。应用启动时调用一次。"""
     Base.metadata.create_all(bind=engine)
     _migrate_sqlite_sessions()
+    _migrate_sqlite_messages()
 
 
 def get_db_session() -> Session:
@@ -62,3 +63,35 @@ def _migrate_sqlite_sessions() -> None:
             conn.execute(text("ALTER TABLE sessions ADD COLUMN title VARCHAR(120)"))
         if "is_test" not in columns:
             conn.execute(text("ALTER TABLE sessions ADD COLUMN is_test BOOLEAN DEFAULT 0"))
+
+
+def _migrate_sqlite_messages() -> None:
+    """为已有消息表补充回答质量统计字段。"""
+    if not settings.database_url.startswith("sqlite"):
+        return
+    inspector = inspect(engine)
+    if "messages" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("messages")}
+    with engine.begin() as conn:
+        if "need_human" not in columns:
+            conn.execute(
+                text(
+                    "ALTER TABLE messages ADD COLUMN need_human "
+                    "BOOLEAN DEFAULT 0"
+                )
+            )
+        if "retrieval_requested" not in columns:
+            conn.execute(
+                text(
+                    "ALTER TABLE messages ADD COLUMN retrieval_requested "
+                    "BOOLEAN DEFAULT 0"
+                )
+            )
+        if "citation_count" not in columns:
+            conn.execute(
+                text(
+                    "ALTER TABLE messages ADD COLUMN citation_count "
+                    "INTEGER DEFAULT 0"
+                )
+            )

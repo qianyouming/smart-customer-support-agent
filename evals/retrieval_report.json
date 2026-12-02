@@ -1,28 +1,49 @@
 {
   "embedding_backend": "sentence-transformers",
   "corpus_chunks": 13,
-  "questions": 18,
+  "questions": 36,
   "summary": {
     "bm25": {
       "strategy": "bm25",
-      "questions": 18,
-      "hit_at_1": 0.8889,
-      "hit_at_3": 0.9444,
-      "mrr_at_5": 0.9167
+      "questions": 36,
+      "answerable_questions": 30,
+      "no_answer_questions": 6,
+      "hit_at_1": 0.9333,
+      "hit_at_3": 0.9667,
+      "mrr_at_5": 0.95,
+      "extractive_answer_accuracy_at_1": 0.9333,
+      "citation_accuracy_at_3": 0.9667,
+      "no_answer_accuracy": 0.0,
+      "avg_latency_ms": 2.591,
+      "p95_latency_ms": 3.361
     },
     "vector": {
       "strategy": "vector",
-      "questions": 18,
+      "questions": 36,
+      "answerable_questions": 30,
+      "no_answer_questions": 6,
       "hit_at_1": 1.0,
       "hit_at_3": 1.0,
-      "mrr_at_5": 1.0
+      "mrr_at_5": 1.0,
+      "extractive_answer_accuracy_at_1": 1.0,
+      "citation_accuracy_at_3": 1.0,
+      "no_answer_accuracy": 1.0,
+      "avg_latency_ms": 4.69,
+      "p95_latency_ms": 5.442
     },
     "hybrid": {
       "strategy": "hybrid",
-      "questions": 18,
+      "questions": 36,
+      "answerable_questions": 30,
+      "no_answer_questions": 6,
       "hit_at_1": 1.0,
       "hit_at_3": 1.0,
-      "mrr_at_5": 1.0
+      "mrr_at_5": 1.0,
+      "extractive_answer_accuracy_at_1": 1.0,
+      "citation_accuracy_at_3": 1.0,
+      "no_answer_accuracy": 1.0,
+      "avg_latency_ms": 8.632,
+      "p95_latency_ms": 10.811
     }
   },
   "details": {
@@ -31,191 +52,536 @@
         "question": "退款几天到账？",
         "type": "exact",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt"
-        ]
+        ],
+        "latency_ms": 3.706
       },
       {
         "question": "钱什么时候原路返回？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "原支付路径",
         "first_relevant_rank": null,
-        "ranked_sources": []
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [],
+        "latency_ms": 3.315
       },
       {
         "question": "银行卡退款多久能收到？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt"
-        ]
+        ],
+        "latency_ms": 3.497
       },
       {
         "question": "收到商品多久可以退货？",
         "type": "exact",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "七天内",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "order_policy.txt",
           "delivery_policy.txt",
           "shipping_fee.txt",
           "account_security.txt"
-        ]
+        ],
+        "latency_ms": 2.097
       },
       {
         "question": "已经下单了还能取消吗？",
         "type": "synonym",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "仓库发货前",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 1.98
       },
       {
         "question": "怎么申请电子发票？",
         "type": "exact",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "订单详情",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt",
           "refund_policy.txt",
           "order_policy.txt"
-        ]
+        ],
+        "latency_ms": 1.901
       },
       {
         "question": "开票以后发到哪里？",
         "type": "synonym",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 1.936
       },
       {
         "question": "付款后多久发货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "48 小时",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "delivery_policy.txt",
           "order_policy.txt",
           "invoice_guide.txt",
           "account_security.txt",
           "refund_policy.txt"
-        ]
+        ],
+        "latency_ms": 2.585
       },
       {
         "question": "偏远地区送不送货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "支持配送",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "delivery_policy.txt",
           "shipping_fee.txt",
           "order_policy.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 2.492
       },
       {
         "question": "邮费满多少免运费？",
         "type": "exact",
         "expected_source": "shipping_fee.txt",
+        "expected_phrase": "99 元免基础运费",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "shipping_fee.txt"
-        ]
+        ],
+        "latency_ms": 3.217
       },
       {
         "question": "忘记密码怎么办？",
         "type": "exact",
         "expected_source": "account_security.txt",
+        "expected_phrase": "找回密码",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "account_security.txt",
           "account_security.txt"
-        ]
+        ],
+        "latency_ms": 3.297
       },
       {
         "question": "账号登不进去怎么处理？",
         "type": "synonym",
         "expected_source": "account_security.txt",
+        "expected_phrase": "临时锁定 30 分钟",
         "first_relevant_rank": 2,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt",
           "account_security.txt",
           "order_policy.txt",
           "refund_policy.txt",
           "order_policy.txt"
-        ]
+        ],
+        "latency_ms": 2.554
       },
       {
         "question": "会员积分什么时候清零？",
         "type": "exact",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "次年 1 月 1 日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt"
-        ]
+        ],
+        "latency_ms": 2.494
       },
       {
         "question": "会员等级会掉下来吗？",
         "type": "synonym",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "保级或升级",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt",
           "support_hours.txt"
-        ]
+        ],
+        "latency_ms": 2.476
       },
       {
         "question": "客服几点上班？",
         "type": "exact",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "support_hours.txt"
-        ]
+        ],
+        "latency_ms": 2.389
       },
       {
         "question": "晚上十点还能找真人客服吗？",
         "type": "synonym",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "support_hours.txt"
-        ]
+        ],
+        "latency_ms": 2.507
       },
       {
         "question": "我的个人信息会被卖给其他公司吗？",
         "type": "exact",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "不会向无关第三方出售",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt",
           "member_guide.txt",
           "support_hours.txt",
           "order_policy.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 2.929
       },
       {
         "question": "注销账号后数据怎么处理？",
         "type": "synonym",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt",
           "account_security.txt",
           "order_policy.txt",
           "refund_policy.txt",
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 2.598
+      },
+      {
+        "question": "电子发票最晚什么时候申请？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "30 天",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ],
+        "latency_ms": 2.525
+      },
+      {
+        "question": "发票审核通过后发到哪里？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "account_security.txt",
+          "account_security.txt"
+        ],
+        "latency_ms": 2.473
+      },
+      {
+        "question": "大促期间配送会延迟吗？",
+        "type": "synonym",
+        "expected_source": "delivery_policy.txt",
+        "expected_phrase": "可能顺延",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "delivery_policy.txt",
+          "refund_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 2.452
+      },
+      {
+        "question": "大件商品的邮费也满99元免吗？",
+        "type": "reasoning",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "额外费用",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "account_security.txt",
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 2.599
+      },
+      {
+        "question": "密码连续输错几次会锁定？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "五次",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 2.464
+      },
+      {
+        "question": "账号被锁定多久？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "30 分钟",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 2.448
+      },
+      {
+        "question": "会员积分是怎样累计的？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "每消费 1 元累计 1 积分",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 2.444
+      },
+      {
+        "question": "消费达到什么条件才能升级会员？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "累计消费达到对应门槛",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ],
+        "latency_ms": 2.533
+      },
+      {
+        "question": "注销以后个人数据会一直保留吗？",
+        "type": "reasoning",
+        "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 2.7
+      },
+      {
+        "question": "未发货的订单在哪里取消？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "订单详情页",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "privacy_policy.txt",
+          "invoice_guide.txt",
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 2.56
+      },
+      {
+        "question": "哪些商品不支持无理由退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "定制商品",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 2.568
+      },
+      {
+        "question": "未满99元要收多少基础运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "8 元基础运费",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 2.569
+      },
+      {
+        "question": "外星人购买的设备保修几年？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 2.499
+      },
+      {
+        "question": "你们支持比特币付款吗？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt"
+        ],
+        "latency_ms": 2.448
+      },
+      {
+        "question": "上海海外仓的具体地址是什么？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 2.571
+      },
+      {
+        "question": "会员生日会送什么礼品？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ],
+        "latency_ms": 2.528
+      },
+      {
+        "question": "客服微信是多少？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "support_hours.txt"
+        ],
+        "latency_ms": 2.433
+      },
+      {
+        "question": "电子合同怎么加盖公司公章？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ],
+        "latency_ms": 2.492
       }
     ],
     "vector": [
@@ -223,192 +589,486 @@
         "question": "退款几天到账？",
         "type": "exact",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt",
           "delivery_policy.txt",
           "order_policy.txt",
           "invoice_guide.txt",
           "order_policy.txt"
-        ]
+        ],
+        "latency_ms": 4.793
       },
       {
         "question": "钱什么时候原路返回？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "原支付路径",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt"
-        ]
+        ],
+        "latency_ms": 4.31
       },
       {
         "question": "银行卡退款多久能收到？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt",
           "order_policy.txt",
-          "delivery_policy.txt",
-          "order_policy.txt",
-          "invoice_guide.txt"
-        ]
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 4.607
       },
       {
         "question": "收到商品多久可以退货？",
         "type": "exact",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "七天内",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "delivery_policy.txt",
           "order_policy.txt",
           "refund_policy.txt",
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 4.732
       },
       {
         "question": "已经下单了还能取消吗？",
         "type": "synonym",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "仓库发货前",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "order_policy.txt",
           "privacy_policy.txt"
-        ]
+        ],
+        "latency_ms": 4.58
       },
       {
         "question": "怎么申请电子发票？",
         "type": "exact",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "订单详情",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 3.965
       },
       {
         "question": "开票以后发到哪里？",
         "type": "synonym",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 3.763
       },
       {
         "question": "付款后多久发货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "48 小时",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "delivery_policy.txt",
           "refund_policy.txt",
-          "invoice_guide.txt",
-          "order_policy.txt",
-          "order_policy.txt"
-        ]
+          "invoice_guide.txt"
+        ],
+        "latency_ms": 4.062
       },
       {
         "question": "偏远地区送不送货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "支持配送",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "delivery_policy.txt",
-          "delivery_policy.txt",
-          "shipping_fee.txt"
-        ]
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 5.287
       },
       {
         "question": "邮费满多少免运费？",
         "type": "exact",
         "expected_source": "shipping_fee.txt",
+        "expected_phrase": "99 元免基础运费",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "shipping_fee.txt",
-          "delivery_policy.txt"
-        ]
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 4.465
       },
       {
         "question": "忘记密码怎么办？",
         "type": "exact",
         "expected_source": "account_security.txt",
+        "expected_phrase": "找回密码",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "account_security.txt",
           "account_security.txt"
-        ]
+        ],
+        "latency_ms": 5.203
       },
       {
         "question": "账号登不进去怎么处理？",
         "type": "synonym",
         "expected_source": "account_security.txt",
+        "expected_phrase": "临时锁定 30 分钟",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "account_security.txt",
-          "privacy_policy.txt",
-          "account_security.txt"
-        ]
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 4.643
       },
       {
         "question": "会员积分什么时候清零？",
         "type": "exact",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "次年 1 月 1 日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt"
-        ]
+        ],
+        "latency_ms": 4.325
       },
       {
         "question": "会员等级会掉下来吗？",
         "type": "synonym",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "保级或升级",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt"
-        ]
+        ],
+        "latency_ms": 4.998
       },
       {
         "question": "客服几点上班？",
         "type": "exact",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "support_hours.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 4.332
       },
       {
         "question": "晚上十点还能找真人客服吗？",
         "type": "synonym",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "support_hours.txt",
-          "delivery_policy.txt"
-        ]
+          "support_hours.txt"
+        ],
+        "latency_ms": 5.069
       },
       {
         "question": "我的个人信息会被卖给其他公司吗？",
         "type": "exact",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "不会向无关第三方出售",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt"
-        ]
+        ],
+        "latency_ms": 5.263
       },
       {
         "question": "注销账号后数据怎么处理？",
         "type": "synonym",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "privacy_policy.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 5.4
+      },
+      {
+        "question": "电子发票最晚什么时候申请？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "30 天",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt"
+        ],
+        "latency_ms": 4.577
+      },
+      {
+        "question": "发票审核通过后发到哪里？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt"
+        ],
+        "latency_ms": 4.512
+      },
+      {
+        "question": "大促期间配送会延迟吗？",
+        "type": "synonym",
+        "expected_source": "delivery_policy.txt",
+        "expected_phrase": "可能顺延",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 4.928
+      },
+      {
+        "question": "大件商品的邮费也满99元免吗？",
+        "type": "reasoning",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "额外费用",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 4.768
+      },
+      {
+        "question": "密码连续输错几次会锁定？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "五次",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
           "account_security.txt"
-        ]
+        ],
+        "latency_ms": 4.728
+      },
+      {
+        "question": "账号被锁定多久？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "30 分钟",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt",
+          "refund_policy.txt"
+        ],
+        "latency_ms": 4.154
+      },
+      {
+        "question": "会员积分是怎样累计的？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "每消费 1 元累计 1 积分",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ],
+        "latency_ms": 5.462
+      },
+      {
+        "question": "消费达到什么条件才能升级会员？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "累计消费达到对应门槛",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ],
+        "latency_ms": 6.33
+      },
+      {
+        "question": "注销以后个人数据会一直保留吗？",
+        "type": "reasoning",
+        "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 4.27
+      },
+      {
+        "question": "未发货的订单在哪里取消？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "订单详情页",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "order_policy.txt",
+          "invoice_guide.txt",
+          "privacy_policy.txt",
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 4.265
+      },
+      {
+        "question": "哪些商品不支持无理由退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "定制商品",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt"
+        ],
+        "latency_ms": 4.53
+      },
+      {
+        "question": "未满99元要收多少基础运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "8 元基础运费",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 4.865
+      },
+      {
+        "question": "外星人购买的设备保修几年？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 4.567
+      },
+      {
+        "question": "你们支持比特币付款吗？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 4.401
+      },
+      {
+        "question": "上海海外仓的具体地址是什么？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 4.504
+      },
+      {
+        "question": "会员生日会送什么礼品？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 4.416
+      },
+      {
+        "question": "客服微信是多少？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 4.333
+      },
+      {
+        "question": "电子合同怎么加盖公司公章？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 5.435
       }
     ],
     "hybrid": [
@@ -416,206 +1076,530 @@
         "question": "退款几天到账？",
         "type": "exact",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt",
           "delivery_policy.txt",
           "order_policy.txt",
           "invoice_guide.txt",
           "order_policy.txt"
-        ]
+        ],
+        "latency_ms": 7.572
       },
       {
         "question": "钱什么时候原路返回？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "原支付路径",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt"
-        ]
+        ],
+        "latency_ms": 8.031
       },
       {
         "question": "银行卡退款多久能收到？",
         "type": "synonym",
         "expected_source": "refund_policy.txt",
+        "expected_phrase": "3-5 个工作日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "refund_policy.txt",
           "order_policy.txt",
-          "delivery_policy.txt",
-          "order_policy.txt",
-          "invoice_guide.txt"
-        ]
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 7.525
       },
       {
         "question": "收到商品多久可以退货？",
         "type": "exact",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "七天内",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "delivery_policy.txt",
           "order_policy.txt",
           "refund_policy.txt",
           "shipping_fee.txt"
-        ]
+        ],
+        "latency_ms": 7.302
       },
       {
         "question": "已经下单了还能取消吗？",
         "type": "synonym",
         "expected_source": "order_policy.txt",
+        "expected_phrase": "仓库发货前",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "order_policy.txt",
           "delivery_policy.txt",
           "order_policy.txt",
           "privacy_policy.txt"
-        ]
+        ],
+        "latency_ms": 8.131
       },
       {
         "question": "怎么申请电子发票？",
         "type": "exact",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "订单详情",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt",
           "refund_policy.txt",
           "order_policy.txt"
-        ]
+        ],
+        "latency_ms": 7.776
       },
       {
         "question": "开票以后发到哪里？",
         "type": "synonym",
         "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 9.69
       },
       {
         "question": "付款后多久发货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "48 小时",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "delivery_policy.txt",
           "invoice_guide.txt",
-          "order_policy.txt",
           "refund_policy.txt",
-          "order_policy.txt"
-        ]
+          "order_policy.txt",
+          "account_security.txt"
+        ],
+        "latency_ms": 8.23
       },
       {
         "question": "偏远地区送不送货？",
         "type": "exact",
         "expected_source": "delivery_policy.txt",
+        "expected_phrase": "支持配送",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "delivery_policy.txt",
           "shipping_fee.txt",
-          "delivery_policy.txt",
-          "order_policy.txt"
-        ]
+          "order_policy.txt",
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 8.06
       },
       {
         "question": "邮费满多少免运费？",
         "type": "exact",
         "expected_source": "shipping_fee.txt",
+        "expected_phrase": "99 元免基础运费",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "shipping_fee.txt",
-          "delivery_policy.txt"
-        ]
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 8.076
       },
       {
         "question": "忘记密码怎么办？",
         "type": "exact",
         "expected_source": "account_security.txt",
+        "expected_phrase": "找回密码",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "account_security.txt",
           "account_security.txt"
-        ]
+        ],
+        "latency_ms": 8.349
       },
       {
         "question": "账号登不进去怎么处理？",
         "type": "synonym",
         "expected_source": "account_security.txt",
+        "expected_phrase": "临时锁定 30 分钟",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "account_security.txt",
           "privacy_policy.txt",
-          "account_security.txt",
           "order_policy.txt",
-          "refund_policy.txt"
-        ]
+          "refund_policy.txt",
+          "order_policy.txt"
+        ],
+        "latency_ms": 11.292
       },
       {
         "question": "会员积分什么时候清零？",
         "type": "exact",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "次年 1 月 1 日",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt"
-        ]
+        ],
+        "latency_ms": 9.459
       },
       {
         "question": "会员等级会掉下来吗？",
         "type": "synonym",
         "expected_source": "member_guide.txt",
+        "expected_phrase": "保级或升级",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "member_guide.txt",
           "member_guide.txt",
           "support_hours.txt"
-        ]
+        ],
+        "latency_ms": 8.627
       },
       {
         "question": "客服几点上班？",
         "type": "exact",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "support_hours.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 7.449
       },
       {
         "question": "晚上十点还能找真人客服吗？",
         "type": "synonym",
         "expected_source": "support_hours.txt",
+        "expected_phrase": "09:00-21:00",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
-          "support_hours.txt",
-          "delivery_policy.txt"
-        ]
+          "support_hours.txt"
+        ],
+        "latency_ms": 8.196
       },
       {
         "question": "我的个人信息会被卖给其他公司吗？",
         "type": "exact",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "不会向无关第三方出售",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt",
           "member_guide.txt",
           "support_hours.txt",
           "order_policy.txt",
           "delivery_policy.txt"
-        ]
+        ],
+        "latency_ms": 11.375
       },
       {
         "question": "注销账号后数据怎么处理？",
         "type": "synonym",
         "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
         "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
         "ranked_sources": [
           "privacy_policy.txt",
           "account_security.txt",
           "order_policy.txt",
           "refund_policy.txt",
           "invoice_guide.txt"
-        ]
+        ],
+        "latency_ms": 10.65
+      },
+      {
+        "question": "电子发票最晚什么时候申请？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "30 天",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "order_policy.txt"
+        ],
+        "latency_ms": 9.479
+      },
+      {
+        "question": "发票审核通过后发到哪里？",
+        "type": "exact",
+        "expected_source": "invoice_guide.txt",
+        "expected_phrase": "预留邮箱",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "invoice_guide.txt",
+          "refund_policy.txt",
+          "account_security.txt",
+          "account_security.txt"
+        ],
+        "latency_ms": 8.131
+      },
+      {
+        "question": "大促期间配送会延迟吗？",
+        "type": "synonym",
+        "expected_source": "delivery_policy.txt",
+        "expected_phrase": "可能顺延",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "delivery_policy.txt",
+          "delivery_policy.txt",
+          "refund_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 7.863
+      },
+      {
+        "question": "大件商品的邮费也满99元免吗？",
+        "type": "reasoning",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "额外费用",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "account_security.txt",
+          "delivery_policy.txt"
+        ],
+        "latency_ms": 8.287
+      },
+      {
+        "question": "密码连续输错几次会锁定？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "五次",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 7.458
+      },
+      {
+        "question": "账号被锁定多久？",
+        "type": "exact",
+        "expected_source": "account_security.txt",
+        "expected_phrase": "30 分钟",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "account_security.txt",
+          "account_security.txt",
+          "privacy_policy.txt",
+          "refund_policy.txt"
+        ],
+        "latency_ms": 8.561
+      },
+      {
+        "question": "会员积分是怎样累计的？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "每消费 1 元累计 1 积分",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "privacy_policy.txt"
+        ],
+        "latency_ms": 8.571
+      },
+      {
+        "question": "消费达到什么条件才能升级会员？",
+        "type": "synonym",
+        "expected_source": "member_guide.txt",
+        "expected_phrase": "累计消费达到对应门槛",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "member_guide.txt",
+          "member_guide.txt"
+        ],
+        "latency_ms": 8.124
+      },
+      {
+        "question": "注销以后个人数据会一直保留吗？",
+        "type": "reasoning",
+        "expected_source": "privacy_policy.txt",
+        "expected_phrase": "删除或匿名化",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "privacy_policy.txt",
+          "member_guide.txt",
+          "support_hours.txt"
+        ],
+        "latency_ms": 8.782
+      },
+      {
+        "question": "未发货的订单在哪里取消？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "订单详情页",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "invoice_guide.txt",
+          "privacy_policy.txt",
+          "order_policy.txt"
+        ],
+        "latency_ms": 8.03
+      },
+      {
+        "question": "哪些商品不支持无理由退货？",
+        "type": "exact",
+        "expected_source": "order_policy.txt",
+        "expected_phrase": "定制商品",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "order_policy.txt",
+          "delivery_policy.txt",
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 8.501
+      },
+      {
+        "question": "未满99元要收多少基础运费？",
+        "type": "exact",
+        "expected_source": "shipping_fee.txt",
+        "expected_phrase": "8 元基础运费",
+        "first_relevant_rank": 1,
+        "answer_ok_at_1": true,
+        "no_answer_ok": false,
+        "ranked_sources": [
+          "shipping_fee.txt"
+        ],
+        "latency_ms": 9.062
+      },
+      {
+        "question": "外星人购买的设备保修几年？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 8.692
+      },
+      {
+        "question": "你们支持比特币付款吗？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 9.018
+      },
+      {
+        "question": "上海海外仓的具体地址是什么？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 9.574
+      },
+      {
+        "question": "会员生日会送什么礼品？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 8.613
+      },
+      {
+        "question": "客服微信是多少？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 9.033
+      },
+      {
+        "question": "电子合同怎么加盖公司公章？",
+        "type": "no_answer",
+        "expected_source": null,
+        "expected_phrase": null,
+        "first_relevant_rank": null,
+        "answer_ok_at_1": false,
+        "no_answer_ok": true,
+        "ranked_sources": [],
+        "latency_ms": 9.189
       }
     ]
   }

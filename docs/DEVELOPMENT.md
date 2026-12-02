@@ -241,7 +241,11 @@ tests/        自动化测试
   删除会话。
 - `POST /api/chat`
   发送消息并获取回答。
-- `POST /api/files/upload`
+- `POST /api/feedback`
+  提交或更新“有用/无用”回答反馈。
+- `GET /api/feedback/stats`
+  获取满意率、反馈覆盖率、人工介入和引用命中统计。
+- `POST /api/files`
   上传文档。
 - `GET /api/files`
   获取文档列表。
@@ -267,6 +271,7 @@ data/knowledge_agent.db
 - `tool_calls`
 - `eval_runs`
 - `eval_results`
+- `answer_feedback`
 
 这些表一起支撑了：
 
@@ -274,6 +279,7 @@ data/knowledge_agent.db
 - 知识库管理
 - 工具调用记录
 - 自动化评测记录
+- 回答质量反馈与服务质量统计
 
 ---
 
@@ -329,7 +335,14 @@ evals/retrieval_report.json
 ```
 
 检索评测在固定语料上分别运行 BM25、向量检索和混合检索，输出 `Hit@1`、
-`Hit@3` 与 `MRR@5`，可直接用于论文实验章节。
+`Hit@3`、`MRR@5`、抽取式回答准确率、引用准确率、无答案识别率和延迟，
+可直接用于论文实验章节。
+
+真实模型预检：
+
+```powershell
+python -m scripts.check_llm
+```
 
 测试主要覆盖：
 

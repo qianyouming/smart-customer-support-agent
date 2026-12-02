@@ -1,9 +1,11 @@
 """Tests for the building blocks of hybrid retrieval."""
 
+from types import SimpleNamespace
+
 import numpy as np
 
 from app.rag.embeddings import hashed_embedding
-from app.rag.retriever import rank_bm25
+from app.rag.retriever import rank_bm25, rank_hybrid
 from app.rag.rrf import reciprocal_rank_fusion
 from app.rag.tokenization import tokenize
 from app.rag.vector_store import VectorStore
@@ -88,3 +90,78 @@ def test_local_vector_search_rejects_weak_matches() -> None:
         chunks,
         top_k=3,
     ) == []
+
+
+class _EmptyVectorStore:
+    embedder = SimpleNamespace(backend="sentence-transformers")
+
+    def search(self, _query, _chunks, _top_k):
+        return []
+
+
+def test_hybrid_rejects_weak_chinese_overlap_without_vector_evidence() -> None:
+    chunks = [
+        {
+            "chunk_id": "member",
+            "source": "member.txt",
+            "snippet": "会员积分会在次年一月一日清零。",
+        }
+    ]
+
+    assert rank_hybrid(
+        "会员生日会送什么礼品？",
+        chunks,
+        3,
+        _EmptyVectorStore(),
+    ) == []
+
+
+def test_hybrid_allows_distinctive_english_term_without_vector() -> None:
+    chunks = [
+        {
+            "chunk_id": "rag",
+            "source": "agent.txt",
+            "snippet": "RAG retrieves relevant context before generation.",
+        }
+    ]
+
+    assert rank_hybrid(
+        "根据上传文档回答：RAG 是什么？",
+        chunks,
+        3,
+        _EmptyVectorStore(),
+    ) == ["rag"]
+
+
+def test_hybrid_allows_strong_chinese_term_coverage_without_vector() -> None:
+    chunks = [
+        {
+            "chunk_id": "refund",
+            "source": "refund.txt",
+            "snippet": "退款审核通过后，款项会到账。",
+        }
+    ]
+
+    assert rank_hybrid(
+        "退款多久到账？",
+        chunks,
+        3,
+        _EmptyVectorStore(),
+    ) == ["refund"]
+
+
+def test_hybrid_uses_customer_service_synonyms_for_coverage() -> None:
+    chunks = [
+        {
+            "chunk_id": "refund",
+            "source": "refund.txt",
+            "snippet": "退款申请通过后，款项将在三个工作日内原路退回。",
+        }
+    ]
+
+    assert rank_hybrid(
+        "退款多久到账？",
+        chunks,
+        3,
+        _EmptyVectorStore(),
+    ) == ["refund"]

@@ -45,3 +45,22 @@ def tokenize(text: str) -> list[str]:
     for run in _CJK_RUN.findall(normalized):
         tokens.extend(_cjk_terms(run))
     return tokens
+
+
+def tokenize_words(text: str) -> list[str]:
+    """返回英文词和中文词，不额外加入中文双字片段。
+
+    该结果用于判断问题核心词是否真的被知识片段覆盖。
+    """
+    normalized = unicodedata.normalize("NFKC", text or "").lower()
+    tokens = _ASCII_WORD.findall(normalized)
+    jieba = _load_jieba()
+    for run in _CJK_RUN.findall(normalized):
+        if jieba is None:
+            tokens.extend(
+                run[index : index + 2]
+                for index in range(max(len(run) - 1, 1))
+            )
+            continue
+        tokens.extend(word for word in jieba.lcut(run) if word.strip())
+    return tokens
