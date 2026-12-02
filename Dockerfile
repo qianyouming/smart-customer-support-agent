@@ -21,6 +21,7 @@ RUN pip install --upgrade pip \
 COPY . .
 
 ENV HF_HOME=/app/data/huggingface
+ENV HF_ENDPOINT=https://hf-mirror.com
 ENV HF_HUB_DISABLE_SYMLINKS_WARNING=1
 
 # Uvicorn serves both the API and the static demo frontend.
